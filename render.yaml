@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: deepkode-fullstack
+    env: node
+    plan: free
+    rootDir: deployable/backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: "*"
+      - key: EXECUTION_MODE
+        value: fallback
+      - key: TURN_URL
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false

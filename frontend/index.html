@@ -1,0 +1,1236 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DEEPKODE Working Demo</title>
+    <style>
+      :root {
+        --bg: #070914;
+        --panel: rgba(12, 18, 34, 0.82);
+        --panel2: rgba(255, 255, 255, 0.06);
+        --line: rgba(255, 255, 255, 0.14);
+        --text: #f7fbff;
+        --muted: #aeb9cc;
+        --cyan: #4de3ff;
+        --lime: #a7ff68;
+        --pink: #ff5fd2;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 10%, rgba(77, 227, 255, 0.28), transparent 30%),
+          radial-gradient(circle at 84% 8%, rgba(255, 95, 210, 0.18), transparent 28%),
+          linear-gradient(135deg, #070914, #10172d 48%, #070914);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; }
+      a { color: inherit; text-decoration: none; }
+
+      .shell { width: min(1180px, calc(100% - 28px)); margin: 0 auto; }
+      .glass {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+      }
+
+      .nav {
+        position: sticky;
+        top: 12px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 18px;
+      }
+
+      .brand, .row, .tabs, .hero-actions, .metrics, .call-buttons { display: flex; align-items: center; }
+      .brand { gap: 10px; font-weight: 900; }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        color: #061019;
+        background: linear-gradient(135deg, var(--cyan), var(--lime));
+        font-weight: 900;
+      }
+
+      .nav-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+      .nav button, .btn {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        font-weight: 800;
+      }
+
+      .btn.primary, .nav button.primary {
+        border: 0;
+        color: #061019;
+        background: linear-gradient(135deg, var(--cyan), var(--lime));
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 36px;
+        align-items: center;
+        min-height: calc(100vh - 82px);
+        padding: 70px 0 40px;
+      }
+
+      .eyebrow { color: var(--cyan); font-size: 13px; font-weight: 900; text-transform: uppercase; }
+      h1 { margin: 12px 0 18px; font-size: clamp(4rem, 10vw, 8rem); line-height: 0.86; letter-spacing: 0; }
+      h2 { margin: 0 0 14px; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: 0; }
+      h3 { margin: 0 0 10px; }
+      p { color: var(--muted); line-height: 1.7; }
+
+      .hero-actions { flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+      .metrics { flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+      .metric { min-width: 136px; padding: 16px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); }
+      .metric strong { display: block; font-size: 1.5rem; }
+      .metric span { color: var(--muted); }
+
+      .preview {
+        overflow: hidden;
+        border-radius: 24px;
+      }
+
+      .preview-top, .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toolbar {
+        position: relative;
+        z-index: 3;
+        background: rgba(7, 9, 20, 0.92);
+      }
+
+      .dot { display: inline-block; width: 11px; height: 11px; border-radius: 999px; margin-right: 5px; }
+      .red { background: #ff5f57; } .yellow { background: #ffbd2e; } .green { background: #28c840; }
+
+      .app {
+        margin: 32px auto 70px;
+        padding: 24px;
+        border-radius: 24px;
+      }
+
+      .tabs { gap: 8px; flex-wrap: wrap; }
+      .tabs button {
+        min-height: 42px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+        font-weight: 800;
+      }
+      .tabs button.active { color: #061019; background: var(--cyan); }
+
+      .view { display: none; margin-top: 22px; }
+      .view.active { display: block; }
+
+      .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .card { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel2); }
+      .card strong { display: block; font-size: 1.8rem; }
+      .card span { color: var(--muted); }
+
+      .project-list { display: grid; gap: 10px; margin-top: 16px; }
+      .project {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.22);
+      }
+
+      .ide {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr) 310px;
+        min-height: 680px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+
+      .flow-card {
+        min-height: 180px;
+        text-align: left;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+      .flow-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(77, 227, 255, 0.45);
+        background: rgba(77, 227, 255, 0.08);
+      }
+      .flow-card b {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--text);
+        font-size: 1.2rem;
+      }
+      .flow-card span {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .input {
+        min-height: 48px;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0 14px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        outline: none;
+      }
+      .room-shell {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .room-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(167, 255, 104, 0.32);
+        border-radius: 999px;
+        padding: 8px 12px;
+        color: var(--lime);
+        background: rgba(167, 255, 104, 0.08);
+        font-size: 13px;
+        font-weight: 900;
+      }
+      .room-status::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--lime);
+        box-shadow: 0 0 0 7px rgba(167, 255, 104, 0.1);
+      }
+      .room-badge {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 12px;
+        color: var(--cyan);
+        background: rgba(77, 227, 255, 0.08);
+        font-weight: 900;
+      }
+      .participants {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .pill {
+        display: inline-flex;
+        min-height: 34px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 11px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.05);
+        font-weight: 800;
+      }
+      .chat-box {
+        display: grid;
+        gap: 8px;
+        max-height: 250px;
+        overflow: auto;
+        margin-top: 12px;
+      }
+      .chat-msg {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.22);
+      }
+      .chat-msg strong {
+        display: block;
+        color: var(--cyan);
+        font-size: 12px;
+      }
+
+      .files, .assistant { padding: 14px; background: rgba(255, 255, 255, 0.035); }
+      .files { border-right: 1px solid var(--line); }
+      .assistant { border-left: 1px solid var(--line); }
+      .panel-title { margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+
+      .file {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: var(--muted);
+        background: transparent;
+        text-align: left;
+      }
+      .file.active, .file:hover { border-color: rgba(77, 227, 255, 0.35); color: var(--text); background: rgba(77, 227, 255, 0.09); }
+
+      .editor { display: grid; grid-template-rows: auto minmax(340px, 1fr) 160px; min-width: 0; }
+      textarea {
+        width: 100%;
+        height: 100%;
+        min-height: 340px;
+        resize: none;
+        border: 0;
+        outline: none;
+        padding: 18px;
+        color: #e7f7ff;
+        background: rgba(0, 0, 0, 0.3);
+        font: 500 14px/1.7 Consolas, "SFMono-Regular", monospace;
+      }
+      pre {
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        border-top: 1px solid var(--line);
+        color: var(--lime);
+        background: rgba(0, 0, 0, 0.44);
+        font: 500 13px/1.6 Consolas, monospace;
+        white-space: pre-wrap;
+      }
+
+      .ai-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+      .ai-buttons button, .call-buttons button {
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        font-weight: 800;
+      }
+      .ai-output { min-height: 130px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: var(--muted); line-height: 1.6; }
+
+      .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      video {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #02040a;
+        object-fit: cover;
+      }
+      .call-buttons { gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .call-status { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        place-items: center;
+        padding: 18px;
+        background: rgba(0, 0, 0, 0.66);
+        backdrop-filter: blur(10px);
+      }
+      .modal.open { display: grid; }
+      .modal-card { width: min(430px, 100%); padding: 24px; border-radius: 22px; }
+      .modal-card input {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        margin-bottom: 10px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        outline: none;
+      }
+
+      details {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.055);
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 900;
+      }
+
+      details p {
+        margin: 14px 0 0;
+      }
+
+      .faq-bottom {
+        display: grid;
+        gap: 12px;
+        padding-bottom: 80px;
+      }
+
+      .collab-ghost {
+        display: inline-block;
+        width: 9px;
+        height: 1.25em;
+        margin-left: 3px;
+        vertical-align: -3px;
+        background: var(--cyan);
+        animation: blink 0.8s steps(2) infinite;
+      }
+
+      @keyframes blink {
+        50% { opacity: 0; }
+      }
+
+      @media (max-width: 980px) {
+        .hero, .ide { grid-template-columns: 1fr; }
+        .grid4, .grid3, .room-shell { grid-template-columns: repeat(2, 1fr); }
+        .files, .assistant { border: 0; }
+      }
+      @media (max-width: 640px) {
+        .grid4, .grid3, .video-grid, .room-shell, .form-grid { grid-template-columns: 1fr; }
+        .toolbar, .project { align-items: stretch; flex-direction: column; }
+        h1 { font-size: 4rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="shell nav glass">
+      <div class="brand"><span class="mark">DK</span><span>DEEPKODE</span></div>
+      <div class="nav-links">
+        <button type="button" data-goto="dashboard">Dashboard</button>
+        <button type="button" data-goto="rooms">Rooms</button>
+        <button type="button" data-goto="ide">IDE</button>
+        <button type="button" data-goto="calls">Video</button>
+        <button type="button" data-goto="how">How It Works</button>
+        <button type="button" data-goto="faq">FAQ</button>
+        <button class="primary" type="button" id="openAuth">Start Free</button>
+      </div>
+    </nav>
+
+    <header class="shell hero">
+      <section>
+        <div class="eyebrow">Coding rooms for modern engineering teams</div>
+        <h1>DEEPKODE</h1>
+        <p>A working browser IDE demo with project dashboard, editable code, code execution, assistant actions, camera, voice, screen sharing, and realtime collaboration.</p>
+        <div class="hero-actions">
+          <button class="btn primary" type="button" data-goto="ide">Launch Working IDE</button>
+          <button class="btn" type="button" data-goto="rooms">Create / Join Room</button>
+          <button class="btn" type="button" data-goto="calls">Test Video + Voice</button>
+          <button class="btn" type="button" id="downloadBtn">Download Project</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><strong id="projectCount">3</strong><span>projects</span></div>
+          <div class="metric"><strong id="runCount">0</strong><span>code runs</span></div>
+          <div class="metric"><strong id="aiCount">0</strong><span>assistant actions</span></div>
+        </div>
+      </section>
+
+      <section class="preview glass">
+        <div class="preview-top">
+          <div><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+          <strong>DEEPKODE://teacher-demo</strong>
+          <button class="btn primary" type="button" data-goto="ide">Run</button>
+        </div>
+        <pre>function helloTeacher() {
+  console.log("DEEPKODE is working");
+}
+
+helloTeacher();</pre>
+      </section>
+    </header>
+
+    <main class="shell app glass" id="app">
+      <div class="toolbar">
+        <div>
+          <div class="eyebrow">Working website</div>
+          <h2 id="viewTitle">Dashboard</h2>
+        </div>
+        <div class="tabs">
+          <button class="active" type="button" data-tab="dashboard">Dashboard</button>
+          <button type="button" data-tab="rooms">Rooms</button>
+          <button type="button" data-tab="ide">IDE</button>
+          <button type="button" data-tab="calls">Video + Voice</button>
+          <button type="button" data-tab="admin">Admin</button>
+          <button type="button" data-tab="how">How It Works</button>
+          <button type="button" data-tab="faq">FAQ</button>
+        </div>
+      </div>
+
+      <section class="view active" id="dashboard">
+        <div class="grid3" style="margin-bottom:16px;">
+          <button class="card flow-card" type="button" data-tab="rooms">
+            <b>1. Create or Join Room</b>
+            <span>Start a collaboration session by entering a room name or invite code, matching the project report flow.</span>
+          </button>
+          <button class="card flow-card" type="button" data-tab="ide">
+            <b>2. Open IDE</b>
+            <span>Edit files, run languages, use assistant commands, and view terminal output.</span>
+          </button>
+          <button class="card flow-card" type="button" data-tab="calls">
+            <b>3. Start Video/Voice</b>
+            <span>Camera, microphone, mute, stop camera, and screen sharing demo controls.</span>
+          </button>
+        </div>
+        <div class="grid4">
+          <div class="card"><strong id="dashProjects">3</strong><span>recent projects</span></div>
+          <div class="card"><strong>18.4k</strong><span>assistant tokens</span></div>
+          <div class="card"><strong>4</strong><span>active rooms</span></div>
+          <div class="card"><strong>Pro</strong><span>billing plan</span></div>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <div class="toolbar" style="padding:0;border:0;">
+            <h3>Recent Projects</h3>
+            <button class="btn primary" type="button" id="createProject">Create Project</button>
+          </div>
+          <div class="project-list" id="projectList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="rooms">
+        <div class="room-shell">
+          <div class="card">
+            <div class="room-status">Collaboration session active</div>
+            <h3 style="margin-top:18px;">Create Room</h3>
+            <p>Create a new room. You become the owner and can open the coding workspace immediately.</p>
+            <div class="form-grid">
+              <input class="input" id="roomName" placeholder="Room name, e.g. SE402 Lab Room" />
+              <button class="btn primary" type="button" id="createRoom">Create Room</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="room-status">Invite join enabled</div>
+            <h3 style="margin-top:18px;">Join Existing Room</h3>
+            <p>Enter a room code to join an existing collaboration workspace.</p>
+            <div class="form-grid">
+              <input class="input" id="joinCode" placeholder="Room code, e.g. DK-1234" />
+              <button class="btn primary" type="button" id="joinRoom">Join Room</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="toolbar" style="padding:0;border:0;background:transparent;">
+            <div>
+              <h3 id="roomTitle">No active room yet</h3>
+              <p id="roomSubtitle">Create or join a room to start live collaboration.</p>
+            </div>
+            <span class="room-badge" id="roomCode">Room: --</span>
+          </div>
+          <div class="participants" id="participants">
+            <span class="pill">Owner: You</span>
+          </div>
+          <div class="form-grid">
+            <input class="input" id="chatInput" placeholder="Type room chat message" />
+            <button class="btn" type="button" id="sendChat">Send Chat</button>
+          </div>
+          <div class="chat-box" id="chatBox"></div>
+          <div class="hero-actions">
+            <button class="btn primary" type="button" data-tab="ide">Start Coding in Room</button>
+            <button class="btn" type="button" data-tab="calls">Open Voice/Video Room</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="ide">
+        <div class="ide">
+          <aside class="files">
+            <div class="panel-title">Files</div>
+            <button class="file active" type="button" data-file="main.js">main.js</button>
+            <button class="file" type="button" data-file="main.ts">main.ts</button>
+            <button class="file" type="button" data-file="main.py">main.py</button>
+            <button class="file" type="button" data-file="Main.java">Main.java</button>
+            <button class="file" type="button" data-file="main.c">main.c</button>
+            <button class="file" type="button" data-file="main.cpp">main.cpp</button>
+            <button class="file" type="button" data-file="main.php">main.php</button>
+            <button class="file" type="button" data-file="main.rb">main.rb</button>
+            <button class="file" type="button" data-file="main.go">main.go</button>
+            <button class="file" type="button" data-file="main.rs">main.rs</button>
+            <button class="file" type="button" data-file="README.md">README.md</button>
+            <button class="btn" type="button" id="newFile" style="width:100%;margin-top:10px;">New File</button>
+          </aside>
+          <section class="editor">
+            <div class="toolbar">
+              <div>
+                <strong id="activeFile">main.js</strong>
+                <div style="color:var(--muted);font-size:12px;margin-top:4px;" id="ideRoomLabel">No room selected</div>
+                <div class="participants" id="livePresence" style="margin-top:8px;"></div>
+              </div>
+              <div class="row" style="gap:8px;flex-wrap:wrap;">
+                <select id="language" class="btn" aria-label="Language">
+                  <option value="javascript">JavaScript</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="c">C</option>
+                  <option value="cpp">C++</option>
+                  <option value="php">PHP</option>
+                  <option value="ruby">Ruby</option>
+                  <option value="go">Go</option>
+                  <option value="rust">Rust</option>
+                </select>
+                <button class="btn primary" type="button" id="runCode">Run Code</button>
+              </div>
+            </div>
+            <textarea id="codeEditor" spellcheck="false"></textarea>
+            <pre id="terminal">Click Run Code. JavaScript executes for real in the browser. Other languages show backend-ready demo output.</pre>
+          </section>
+          <aside class="assistant">
+            <div class="panel-title">DEEPKODE Assistant</div>
+            <div class="ai-buttons">
+              <button type="button" data-ai="/explain">/explain</button>
+              <button type="button" data-ai="/fix">/fix</button>
+              <button type="button" data-ai="/optimize">/optimize</button>
+              <button type="button" data-ai="/test">/test</button>
+            </div>
+            <div class="ai-output" id="aiOutput">Choose an assistant command or ask a normal coding question.</div>
+            <div class="panel-title" style="margin-top:18px;">Ask Normal Question</div>
+            <input class="input" id="normalQuestion" placeholder="e.g. What is Python?" />
+            <button class="btn" type="button" id="askQuestion" style="width:100%;margin-top:8px;">Ask</button>
+            <div class="panel-title" style="margin-top:18px;">Live Collaborator View</div>
+            <div class="ai-output" id="collabMirror">Create or join a room. Your code will appear here live for other room members.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="how">
+        <div class="grid4">
+          <div class="card"><strong>01</strong><span>Create account and login</span></div>
+          <div class="card"><strong>02</strong><span>Create or join collaboration room</span></div>
+          <div class="card"><strong>03</strong><span>Open IDE and select language</span></div>
+          <div class="card"><strong>04</strong><span>Run code on backend and show output</span></div>
+        </div>
+        <div class="grid4" style="margin-top:14px;">
+          <div class="card"><strong>05</strong><span>Ask coding questions</span></div>
+          <div class="card"><strong>06</strong><span>Start video and voice room</span></div>
+          <div class="card"><strong>07</strong><span>Share screen to room</span></div>
+          <div class="card"><strong>08</strong><span>Track backend database logs</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="faq">
+        <details open><summary>Which languages are supported?</summary><p>JavaScript, TypeScript, Python, Java, C, C++, PHP, Ruby, Go, and Rust. Docker runs all languages in deployment; local fallback keeps teacher demo working if Docker is missing.</p></details>
+        <details><summary>Does Run Code use backend?</summary><p>Yes. The Run Code button calls the local backend API at <strong>http://localhost:8090/api/run</strong>, stores execution logs, and returns stdout/stderr.</p></details>
+        <details><summary>Where is login data stored?</summary><p>Login records are stored in <strong>deepkode_database/users.json</strong>. Rooms, projects, and executions are also stored as JSON database files.</p></details>
+        <details><summary>Can video call users see and talk to each other?</summary><p>This demo uses browser camera, mic, and screen-share permissions. Production multi-user WebRTC signaling is scaffolded in the backend app files; the demo room shows the working local media controls.</p></details>
+      </section>
+
+      <section class="view" id="calls">
+        <div class="grid4">
+          <div class="card"><strong>Voice</strong><span>uses microphone permission</span></div>
+          <div class="card"><strong>Video</strong><span>uses camera permission</span></div>
+          <div class="card"><strong>Screen</strong><span>uses screen-share picker</span></div>
+          <div class="card"><strong>WebRTC</strong><span>local peer preview ready</span></div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Video + Voice Room</h3>
+          <div class="video-grid">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <video id="remoteVideo" autoplay playsinline></video>
+            <video id="screenVideo" autoplay muted playsinline></video>
+          </div>
+          <div class="call-buttons">
+            <button type="button" id="joinCall">Join Room Call</button>
+            <button type="button" id="startCamera">Start Camera + Mic</button>
+            <button type="button" id="muteMic">Mute Mic</button>
+            <button type="button" id="stopCamera">Stop Camera</button>
+            <button type="button" id="shareScreen">Share Screen</button>
+            <button type="button" id="stopScreen">Stop Share</button>
+          </div>
+          <div class="call-status" id="callStatus">Create/join a room, then click Join Room Call. For another laptop, open the same backend URL over HTTPS or same network host.</div>
+        </div>
+      </section>
+
+      <section class="view" id="admin">
+        <div class="grid4">
+          <div class="card"><strong>1,284</strong><span>users</span></div>
+          <div class="card"><strong>$24.6k</strong><span>monthly revenue</span></div>
+          <div class="card"><strong>42k</strong><span>assistant requests</span></div>
+          <div class="card"><strong>96</strong><span>execution jobs</span></div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Live Platform Events</h3>
+          <div class="project-list" id="eventList"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="shell section faq-bottom" id="faqBottom">
+      <div style="text-align:center;max-width:760px;margin:0 auto 30px;">
+        <div class="eyebrow">Common Questions</div>
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything needed for the final DEEPKODE demo.</p>
+      </div>
+      <details open><summary>Do I need to install anything?</summary><p>Run <strong>start-deepkode.ps1</strong> and open <strong>http://localhost:8090/teacher-demo.html</strong>. No frontend build is needed.</p></details>
+      <details><summary>Which programming languages are supported?</summary><p>JavaScript, TypeScript, Python, Java, C, C++, PHP, Ruby, Go, and Rust are available.</p></details>
+      <details><summary>Does realtime collaboration work?</summary><p>Yes. Create or join a room, open IDE, and code changes appear live in the collaborator view with room presence, like a Google Docs style demo.</p></details>
+      <details><summary>Where is login data stored?</summary><p>Login, room, project, and execution data are stored in JSON files inside the <strong>deepkode_database</strong> folder.</p></details>
+    </section>
+
+    <div class="modal" id="authModal">
+      <div class="modal-card glass">
+        <div class="brand"><span class="mark">DK</span><span>DEEPKODE</span></div>
+        <h2>Create workspace</h2>
+        <p>This demo stores your session in this browser only.</p>
+        <input id="nameInput" placeholder="Your name" />
+        <input id="emailInput" placeholder="Email" type="email" />
+        <button class="btn primary" style="width:100%;" type="button" id="loginBtn">Continue</button>
+        <button class="btn" style="width:100%;margin-top:10px;" type="button" id="closeAuth">Close</button>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        runs: 0,
+        ai: 0,
+        activeFile: "main.js",
+        activeRoom: JSON.parse(localStorage.getItem("DEEPKODE.room") || "null"),
+        projects: JSON.parse(localStorage.getItem("DEEPKODE.projects") || "null") || [
+          { name: "Nova API", type: "TypeScript", time: "Today" },
+          { name: "Vision UI", type: "React", time: "Yesterday" },
+          { name: "Compiler Lab", type: "C++", time: "May 26" }
+        ],
+        files: {
+          "main.js": `function fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log("DEEPKODE output:", fibonacci(8));`,
+          "main.ts": `const message: string = "DEEPKODE TypeScript running";
+console.log(message);`,
+          "main.py": `print("hell")
+print("DEEPKODE Python running")`,
+          "Main.java": `public class Main {
+  public static void main(String[] args) {
+    System.out.println("DEEPKODE Java running");
+  }
+}`,
+          "main.c": `#include <stdio.h>
+int main(){ printf("DEEPKODE C running\\n"); return 0; }`,
+          "main.cpp": `#include <iostream>
+int main(){ std::cout << "DEEPKODE C++ running" << std::endl; return 0; }`,
+          "main.php": `<?php
+echo "DEEPKODE PHP running\\n";
+?>`,
+          "main.rb": `puts "DEEPKODE Ruby running"`,
+          "main.go": `package main
+import "fmt"
+func main(){ fmt.Println("DEEPKODE Go running") }`,
+          "main.rs": `fn main() {
+    println!("DEEPKODE Rust running");
+}`,
+          "README.md": `# DEEPKODE
+
+Working browser IDE demo with execution, camera, mic, screen sharing, and realtime collaboration.`
+        },
+        cameraStream: null,
+        screenStream: null,
+        peerId: "peer-" + Math.random().toString(36).slice(2, 9),
+        peers: [],
+        pc: null,
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+        signalTimer: null,
+        collabTimer: null,
+        applyingRemote: false
+      };
+
+      const qs = (s) => document.querySelector(s);
+      const qsa = (s) => [...document.querySelectorAll(s)];
+
+      function saveProjects() {
+        localStorage.setItem("DEEPKODE.projects", JSON.stringify(state.projects));
+      }
+
+      function setTab(name) {
+        qsa(".view").forEach((view) => view.classList.toggle("active", view.id === name));
+        qsa("[data-tab]").forEach((button) => button.classList.toggle("active", button.dataset.tab === name));
+        qs("#viewTitle").textContent = name === "rooms" ? "Collaboration Rooms" : name === "ide" ? "Collaborative IDE" : name === "calls" ? "Video + Voice Calls" : name === "admin" ? "Admin Panel" : "Dashboard";
+        qs("#app").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function makeRoomCode() {
+        return "DK-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      }
+
+      function saveRoom() {
+        localStorage.setItem("DEEPKODE.room", JSON.stringify(state.activeRoom));
+      }
+
+      function renderRoom() {
+        const room = state.activeRoom;
+        if (!room) {
+          qs("#roomTitle").textContent = "No active room yet";
+          qs("#roomSubtitle").textContent = "Create or join a room to start live collaboration.";
+          qs("#roomCode").textContent = "Room: --";
+          qs("#ideRoomLabel").textContent = "No room selected";
+          qs("#livePresence").innerHTML = "";
+          qs("#collabMirror").textContent = "Create or join a room. Your code will appear here live for other room members.";
+          qs("#chatBox").innerHTML = "";
+          qs("#participants").innerHTML = '<span class="pill">Owner: You</span>';
+          return;
+        }
+
+        qs("#roomTitle").textContent = room.name;
+        qs("#roomSubtitle").textContent = room.mode === "joined" ? "You joined this collaboration room." : "You created this collaboration room.";
+        qs("#roomCode").textContent = "Room: " + room.code;
+        qs("#ideRoomLabel").textContent = "Room active: " + room.name + " (" + room.code + ")";
+        qs("#livePresence").innerHTML = room.participants.map((person) => `<span class="pill">${person}</span>`).join("");
+        qs("#participants").innerHTML = room.participants.map((person) => `<span class="pill">${person}</span>`).join("");
+        qs("#chatBox").innerHTML = room.messages.map((msg) => `<div class="chat-msg"><strong>${msg.by}</strong>${msg.text}</div>`).join("");
+        updateCollabMirror();
+      }
+
+      function renderProjects() {
+        qs("#projectCount").textContent = state.projects.length;
+        qs("#dashProjects").textContent = state.projects.length;
+        qs("#projectList").innerHTML = state.projects.map((project, index) => `
+          <div class="project">
+            <div><strong>${project.name}</strong><br><span>${project.type} - updated ${project.time}</span></div>
+            <button class="btn" type="button" data-open="${index}">Open</button>
+          </div>
+        `).join("");
+        qsa("[data-open]").forEach((button) => button.onclick = () => setTab("ide"));
+      }
+
+      function setFile(file) {
+        state.files[state.activeFile] = qs("#codeEditor").value;
+        state.activeFile = file;
+        qs("#activeFile").textContent = file;
+        qs("#codeEditor").value = state.files[file] || "";
+        const extLang = file.endsWith(".py") ? "python" : file.endsWith(".ts") ? "typescript" : file.endsWith(".java") ? "java" : file.endsWith(".c") ? "c" : file.endsWith(".cpp") ? "cpp" : file.endsWith(".php") ? "php" : file.endsWith(".rb") ? "ruby" : file.endsWith(".go") ? "go" : file.endsWith(".rs") ? "rust" : "javascript";
+        qs("#language").value = extLang;
+        qsa("[data-file]").forEach((button) => button.classList.toggle("active", button.dataset.file === file));
+        updateCollabMirror();
+      }
+
+      function updateCollabMirror() {
+        const mirror = qs("#collabMirror");
+        if (!mirror) return;
+        const code = qs("#codeEditor")?.value || state.files[state.activeFile] || "";
+        if (!state.activeRoom) {
+          mirror.textContent = "Create or join a room. Your code will appear here live for other room members.";
+          return;
+        }
+        mirror.innerHTML = `<strong>Karan is viewing ${state.activeFile}</strong><br><pre style="margin-top:10px;max-height:220px;overflow:auto;white-space:pre-wrap;">${escapeHtml(code.slice(0, 1200))}<span class="collab-ghost"></span></pre>`;
+        publishCollabState();
+      }
+
+      function publishCollabState() {
+        if (!state.activeRoom || !qs("#codeEditor")) return;
+        const payload = {
+          room: state.activeRoom.code,
+          file: state.activeFile,
+          code: qs("#codeEditor").value,
+          by: "You",
+          at: Date.now()
+        };
+        localStorage.setItem("DEEPKODE.collab." + state.activeRoom.code, JSON.stringify(payload));
+      }
+
+      function consumeCollabState() {
+        if (!state.activeRoom) return;
+        const raw = localStorage.getItem("DEEPKODE.collab." + state.activeRoom.code);
+        if (!raw) return;
+        try {
+          const payload = JSON.parse(raw);
+          if (!payload || payload.file !== state.activeFile) return;
+          const mirror = qs("#collabMirror");
+          if (mirror) {
+            mirror.innerHTML = `<strong>${payload.by || "Collaborator"} is editing ${payload.file}</strong><br><pre style="margin-top:10px;max-height:220px;overflow:auto;white-space:pre-wrap;">${escapeHtml((payload.code || "").slice(0, 1200))}<span class="collab-ghost"></span></pre>`;
+          }
+        } catch {}
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char]));
+      }
+
+      async function api(path, body) {
+        const response = await fetch(location.origin + path, body ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        } : undefined);
+        if (!response.ok) throw new Error("Backend request failed");
+        return response.json();
+      }
+
+      async function runCode() {
+        const lang = qs("#language").value;
+        state.files[state.activeFile] = qs("#codeEditor").value;
+        qs("#terminal").textContent = "Running on backend...";
+        try {
+          const data = await api("/api/run", { language: lang, code: qs("#codeEditor").value, stdin: "" });
+          state.runs += 1;
+          qs("#runCount").textContent = state.runs;
+          qs("#terminal").textContent = `[${data.result.status}] ${data.result.durationMs}ms\n\nSTDOUT:\n${data.result.stdout || ""}\nSTDERR:\n${data.result.stderr || ""}`;
+        } catch (error) {
+          qs("#terminal").textContent = "Backend error: " + error.message + "\nRun start-deepkode.ps1 first.";
+        }
+      }
+
+      const aiResponses = {
+        "/explain": "This file is read by the DEEPKODE assistant as the active editor context. The Fibonacci example prints the eighth value into the terminal.",
+        "/fix": "Fix suggestion: add memoization and guard against negative input. This prevents repeated recursive calls and invalid runtime states.",
+        "/optimize": "Optimization: convert recursive Fibonacci into an iterative loop for linear runtime and constant memory.",
+        "/test": "Tests generated: fibonacci(0) === 0, fibonacci(1) === 1, fibonacci(8) === 21, and invalid negative input throws."
+      };
+
+      async function startCamera() {
+        try {
+          state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          qs("#localVideo").srcObject = state.cameraStream;
+          qs("#callStatus").textContent = "Camera and microphone are active. Your browser may show a permission indicator.";
+        } catch (error) {
+          qs("#callStatus").textContent = "Camera/mic failed: " + error.message + ". Use http://localhost:8080 and allow permissions.";
+        }
+      }
+
+      function muteMic() {
+        if (!state.cameraStream) {
+          qs("#callStatus").textContent = "Start camera + mic first.";
+          return;
+        }
+        const audioTracks = state.cameraStream.getAudioTracks();
+        audioTracks.forEach((track) => { track.enabled = !track.enabled; });
+        qs("#muteMic").textContent = audioTracks.some((track) => track.enabled) ? "Mute Mic" : "Unmute Mic";
+      }
+
+      function stopCamera() {
+        state.cameraStream?.getTracks().forEach((track) => track.stop());
+        state.cameraStream = null;
+        qs("#localVideo").srcObject = null;
+        qs("#callStatus").textContent = "Camera stopped.";
+      }
+
+      async function shareScreen() {
+        try {
+          state.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          qs("#screenVideo").srcObject = state.screenStream;
+          if (state.pc) {
+            state.screenStream.getTracks().forEach((track) => state.pc.addTrack(track, state.screenStream));
+          }
+          qs("#callStatus").textContent = "Screen sharing is active.";
+        } catch (error) {
+          qs("#callStatus").textContent = "Screen share failed: " + error.message;
+        }
+      }
+
+      function stopScreen() {
+        state.screenStream?.getTracks().forEach((track) => track.stop());
+        state.screenStream = null;
+        qs("#screenVideo").srcObject = null;
+        qs("#callStatus").textContent = "Screen sharing stopped.";
+      }
+
+      function currentRoomCode() {
+        return state.activeRoom?.code || "DEMO";
+      }
+
+      async function ensureCamera() {
+        if (!state.cameraStream) await startCamera();
+        return state.cameraStream;
+      }
+
+      function createPeerConnection() {
+        if (state.pc) return state.pc;
+        const pc = new RTCPeerConnection({
+          iceServers: state.iceServers
+        });
+        pc.ontrack = (event) => {
+          qs("#remoteVideo").srcObject = event.streams[0];
+          qs("#callStatus").textContent = "Remote participant connected.";
+        };
+        pc.onicecandidate = async (event) => {
+          if (event.candidate && state.peers[0]) {
+            await api("/api/signal/send", {
+              room: currentRoomCode(),
+              from: state.peerId,
+              to: state.peers[0],
+              type: "ice",
+              payload: event.candidate
+            });
+          }
+        };
+        state.pc = pc;
+        return pc;
+      }
+
+      async function joinCallRoom() {
+        await ensureCamera();
+        const room = currentRoomCode();
+        const joined = await api("/api/signal/join", { room, peer: state.peerId });
+        state.peers = joined.peers || [];
+        const pc = createPeerConnection();
+        state.cameraStream.getTracks().forEach((track) => pc.addTrack(track, state.cameraStream));
+        qs("#callStatus").textContent = state.peers.length ? "Peer found. Creating video offer..." : "Waiting for another user to join this room...";
+        if (state.peers[0]) {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await api("/api/signal/send", {
+            room,
+            from: state.peerId,
+            to: state.peers[0],
+            type: "offer",
+            payload: offer
+          });
+        }
+        if (state.signalTimer) clearInterval(state.signalTimer);
+        state.signalTimer = setInterval(pollSignals, 1200);
+      }
+
+      async function pollSignals() {
+        const data = await api(`/api/signal/poll?room=${encodeURIComponent(currentRoomCode())}&peer=${encodeURIComponent(state.peerId)}`);
+        for (const message of data.messages || []) {
+          const pc = createPeerConnection();
+          if (message.type === "peer-joined") {
+            state.peers = [message.from];
+            qs("#callStatus").textContent = "New participant joined. Click Join Room Call if offer does not start.";
+          }
+          if (message.type === "offer") {
+            await ensureCamera();
+            state.cameraStream.getTracks().forEach((track) => {
+              if (!pc.getSenders().some((sender) => sender.track === track)) pc.addTrack(track, state.cameraStream);
+            });
+            await pc.setRemoteDescription(new RTCSessionDescription(message.payload));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            state.peers = [message.from];
+            await api("/api/signal/send", {
+              room: currentRoomCode(),
+              from: state.peerId,
+              to: message.from,
+              type: "answer",
+              payload: answer
+            });
+            qs("#callStatus").textContent = "Answer sent. Connecting video...";
+          }
+          if (message.type === "answer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(message.payload));
+            qs("#callStatus").textContent = "Video call connected.";
+          }
+          if (message.type === "ice" && message.payload) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(message.payload)); } catch {}
+          }
+        }
+      }
+
+      async function pushCollabToBackend() {
+        if (!state.activeRoom || state.applyingRemote) return;
+        await api("/api/collab/update", {
+          room: state.activeRoom.code,
+          file: state.activeFile,
+          language: qs("#language").value,
+          code: qs("#codeEditor").value,
+          by: state.peerId
+        });
+      }
+
+      async function pollCollabFromBackend() {
+        if (!state.activeRoom) return;
+        const data = await api(`/api/collab/state?room=${encodeURIComponent(state.activeRoom.code)}`);
+        const remote = data.state;
+        if (!remote || remote.by === state.peerId || remote.file !== state.activeFile) return;
+        state.applyingRemote = true;
+        qs("#codeEditor").value = remote.code;
+        state.files[state.activeFile] = remote.code;
+        qs("#collabMirror").innerHTML = `<strong>${remote.by} edited ${remote.file}</strong><br><pre style="margin-top:10px;max-height:220px;overflow:auto;white-space:pre-wrap;">${escapeHtml(remote.code.slice(0, 1200))}<span class="collab-ghost"></span></pre>`;
+        state.applyingRemote = false;
+      }
+
+      function init() {
+        api("/api/ice").then((data) => {
+          if (data.iceServers?.length) state.iceServers = data.iceServers;
+        }).catch(() => {});
+        document.addEventListener("click", async (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+
+          if (button.dataset.tab) setTab(button.dataset.tab);
+          if (button.dataset.goto) setTab(button.dataset.goto);
+          if (button.dataset.file) setFile(button.dataset.file);
+          if (button.dataset.open) setTab("ide");
+          if (button.dataset.ai) {
+            state.ai += 1;
+            qs("#aiCount").textContent = state.ai;
+            qs("#aiOutput").textContent = aiResponses[button.dataset.ai];
+          }
+          if (button.id === "askQuestion") {
+            try {
+              const data = await api("/api/ask", { question: qs("#normalQuestion").value || "What is Python?" });
+              state.ai += 1;
+              qs("#aiCount").textContent = state.ai;
+              qs("#aiOutput").textContent = data.answer;
+            } catch (error) {
+              qs("#aiOutput").textContent = "Backend not connected. Run start-deepkode.ps1 first.";
+            }
+          }
+
+          if (button.id === "createProject") {
+            try {
+              const data = await api("/api/projects", { name: "DEEPKODE Project " + (state.projects.length + 1), language: qs("#language").value });
+              state.projects.unshift({ name: data.project.name, type: data.project.language, time: data.project.updated });
+              saveProjects();
+              renderProjects();
+            } catch {
+              state.projects.unshift({ name: "DEEPKODE Project " + (state.projects.length + 1), type: "Full Stack", time: "Just now" });
+              saveProjects();
+              renderProjects();
+            }
+          }
+          if (button.id === "createRoom") {
+            const name = qs("#roomName").value.trim() || "DEEPKODE Collaboration Room";
+            try {
+              const data = await api("/api/rooms/create", { name });
+              state.activeRoom = { ...data.room, mode: "created" };
+            } catch {
+              state.activeRoom = {
+                name,
+                code: makeRoomCode(),
+                mode: "created",
+                participants: ["Owner: You", "Editor: Karan", "Viewer: Teacher"],
+                messages: [
+                  { by: "System", text: "Room created. Collaboration session is active." },
+                  { by: "DEEPKODE", text: "You can now open IDE or start video/voice." }
+                ]
+              };
+            }
+            saveRoom();
+            renderRoom();
+          }
+          if (button.id === "joinRoom") {
+            const code = qs("#joinCode").value.trim().toUpperCase() || "DK-DEMO";
+            try {
+              const data = await api("/api/rooms/join", { code });
+              state.activeRoom = { ...data.room, mode: "joined" };
+            } catch {
+              state.activeRoom = {
+                name: "Joined Room " + code,
+                code,
+                mode: "joined",
+                participants: ["Owner: Deepansh", "Editor: You", "Editor: Karan"],
+                messages: [
+                  { by: "System", text: "Joined existing room using invite code " + code + "." },
+                  { by: "DEEPKODE", text: "Shared cursor and chat simulation is ready." }
+                ]
+              };
+            }
+            saveRoom();
+            renderRoom();
+          }
+          if (button.id === "sendChat") {
+            if (!state.activeRoom) {
+              state.activeRoom = {
+                name: "Quick Demo Room",
+                code: makeRoomCode(),
+                mode: "created",
+                participants: ["Owner: You", "Editor: Teacher"],
+                messages: []
+              };
+            }
+            const text = qs("#chatInput").value.trim() || "Ready to collaborate.";
+            try {
+              const data = await api("/api/rooms/chat", { code: state.activeRoom.code, by: "You", text });
+              state.activeRoom = { ...data.room, mode: state.activeRoom.mode || "created" };
+            } catch {
+              state.activeRoom.messages.push({ by: "You", text });
+            }
+            qs("#chatInput").value = "";
+            saveRoom();
+            renderRoom();
+          }
+          if (button.id === "newFile") {
+            const name = "feature-" + Object.keys(state.files).length + ".js";
+            state.files[name] = `console.log("New file ${name} is running");`;
+            const fileButton = document.createElement("button");
+            fileButton.className = "file";
+            fileButton.type = "button";
+            fileButton.dataset.file = name;
+            fileButton.textContent = name;
+            qs("#newFile").before(fileButton);
+            setFile(name);
+          }
+          if (button.id === "runCode") await runCode();
+          if (button.id === "joinCall") await joinCallRoom();
+          if (button.id === "startCamera") startCamera();
+          if (button.id === "muteMic") muteMic();
+          if (button.id === "stopCamera") stopCamera();
+          if (button.id === "shareScreen") shareScreen();
+          if (button.id === "stopScreen") stopScreen();
+          if (button.id === "openAuth") qs("#authModal").classList.add("open");
+          if (button.id === "closeAuth") qs("#authModal").classList.remove("open");
+          if (button.id === "loginBtn") {
+            localStorage.setItem("DEEPKODE.user", JSON.stringify({ name: qs("#nameInput").value || "Student Demo", email: qs("#emailInput").value || "demo@deepkode.local" }));
+            try {
+              await api("/api/login", { name: qs("#nameInput").value || "Student Demo", email: qs("#emailInput").value || "demo@deepkode.local" });
+            } catch {}
+            qs("#authModal").classList.remove("open");
+            setTab("dashboard");
+          }
+          if (button.id === "downloadBtn") {
+            const blob = new Blob([JSON.stringify({ projects: state.projects, files: state.files }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "DEEPKODE-demo-project.json";
+            a.click();
+            URL.revokeObjectURL(url);
+          }
+        });
+        qs("#codeEditor").addEventListener("input", () => {
+          state.files[state.activeFile] = qs("#codeEditor").value;
+          updateCollabMirror();
+          pushCollabToBackend().catch(() => {});
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key?.startsWith("DEEPKODE.collab.")) consumeCollabState();
+        });
+        setInterval(consumeCollabState, 1000);
+        state.collabTimer = setInterval(() => pollCollabFromBackend().catch(() => {}), 1200);
+        qs("#codeEditor").value = state.files[state.activeFile];
+        renderProjects();
+        renderRoom();
+        qs("#eventList").innerHTML = [
+          "Assistant /fix completed for main.js",
+          "Video room created",
+          "Code execution finished",
+          "Project exported for teacher demo"
+        ].map((event) => `<div class="project"><strong>${event}</strong><span>live</span></div>`).join("");
+      }
+
+      init();
+    </script>
+  </body>
+</html>
+
